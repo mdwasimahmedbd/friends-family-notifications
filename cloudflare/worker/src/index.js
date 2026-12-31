@@ -104,6 +104,32 @@ function fields(document) {
   return result;
 }
 
+async function appendDeliveredReceipt(env, accessToken, chatId, messageId, uid) {
+  const url = `https://firestore.googleapis.com/v1/projects/${env.FIREBASE_PROJECT_ID}/databases/(default)/documents:commit`;
+  const document = `projects/${env.FIREBASE_PROJECT_ID}/databases/(default)/documents/chats/${encodeURIComponent(chatId)}/messages/${encodeURIComponent(messageId)}`;
+  const response = await fetch(url, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      writes: [{
+        transform: {
+          document,
+          fieldTransforms: [{
+            fieldPath: 'deliveredTo',
+            appendMissingElements: {
+              values: [{ stringValue: uid }],
+            },
+          }],
+        },
+      }],
+    }),
+  });
+  if (!response.ok) throw new Error('Could not save message delivery receipt');
+}
+
 async function getTokens(env, accessToken, uid) {
   const path = `users/${encodeURIComponent(uid)}/deviceTokens`;
   const baseUrl = `https://firestore.googleapis.com/v1/projects/${env.FIREBASE_PROJECT_ID}/databases/(default)/documents/${path}`;
@@ -299,6 +325,7 @@ export default {
         if (profile?.notificationsEnabled !== true) continue;
 
         const tokens = await getTokens(env, accessToken, uid);
+        let messageDelivered = false;
         for (const token of tokens) {
           const result = await sendFcm(
             env, accessToken, token, title, body, data
@@ -306,11 +333,21 @@ export default {
 
           if (result === true) {
             sent++;
+            if (event.type === 'message') messageDelivered = true;
           } else if (
             result?.errorCode === 'UNREGISTERED'
           ) {
             await deleteInvalidToken(env, accessToken, uid, token);
           }
+        }
+
+        // FCM accepted at least one push for this recipient.
+        // Append atomically so group-chat receipts from different recipients
+        // cannot overwrite one another.
+        if (messageDelivered) {
+          await appendDeliveredReceipt(
+            env, accessToken, event.chatId, event.messageId, uid
+          );
         }
       }
 
