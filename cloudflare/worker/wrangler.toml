@@ -1,0 +1,6 @@
+name = "friends-family-notifications"
+main = "src/index.js"
+compatibility_date = "2026-12-31"
+
+[vars]
+FIREBASE_PROJECT_ID = "friends-family-27a35"

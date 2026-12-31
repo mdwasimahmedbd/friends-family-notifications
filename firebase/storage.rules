@@ -1,0 +1,10 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    // Starter deny-by-default rules. Add authenticated user and chat-membership
+    // checks before allowing uploads or downloads.
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

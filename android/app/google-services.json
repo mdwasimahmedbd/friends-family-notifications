@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "665545594415",
+    "project_id": "friends-family-27a35",
+    "storage_bucket": "friends-family-27a35.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:665545594415:android:2a49e25bb9958f282f98da",
+        "android_client_info": {
+          "package_name": "com.example.friends_family"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDxgboFxlapturf2S5apShPUQ4cQKYEzfw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
